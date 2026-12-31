@@ -81,12 +81,29 @@ function txt(value,x,y,size=36,color=colors.navy,weight=500){ctx.font=`${weight}
 function wrap(value,x,y,width,size,color,weight=400,leading=1.35,maxLines=3){ctx.font=`${weight} ${size}px system-ui, sans-serif`;let lines=[],line='';for(let word of String(value).split(/\s+/)){let t=line?line+' '+word:word;if(ctx.measureText(t).width>width&&line){lines.push(line);line=word}else line=t;}if(line)lines.push(line);if(lines.length>maxLines){lines=lines.slice(0,maxLines);let z=lines[maxLines-1];while(ctx.measureText(z+'…').width>width&&z)z=z.slice(0,-1);lines[maxLines-1]=z+'…';}for(let i=0;i<lines.length;i++)txt(lines[i],x,y+i*size*leading,size,color,weight);return y+lines.length*size*leading;}
 function circle(x,y,r,fill,stroke){ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=3;ctx.stroke();}}
 function check(x,y){ctx.strokeStyle='#fff';ctx.lineWidth=5;ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();ctx.moveTo(x-10,y);ctx.lineTo(x-2,y+8);ctx.lineTo(x+12,y-9);ctx.stroke();}
+function drawMilestoneIcon(index){
+  ctx.save();ctx.translate(949,103);
+  circle(0,0,53,colors.lav);
+  ctx.strokeStyle=colors.purple;ctx.lineWidth=4.5;ctx.lineCap='round';ctx.lineJoin='round';
+  const line=(pts)=>{ctx.beginPath();pts.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.stroke();};
+  const arc=(x,y,r,a,b)=>{ctx.beginPath();ctx.arc(x,y,r,a,b);ctx.stroke();};
+  const rect=(x,y,w,h,r=7)=>{ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();ctx.stroke();};
+  if(index===0){rect(-25,-21,50,36,9);line([[-17,15],[-17,26],[-5,15]]);line([[-13,-7],[13,-7]]);line([[-13,4],[6,4]]);}
+  if(index===1){arc(0,-3,22,Math.PI,Math.PI*2);rect(-28,-4,10,23,4);rect(18,-4,10,23,4);line([[23,19],[23,26],[8,26]]);arc(4,26,3.5,0,Math.PI*2);}
+  if(index===2){rect(-28,-21,42,42,7);line([[14,-7],[29,-16],[29,16],[14,7]]);arc(-7,-6,6,0,Math.PI*2);line([[-18,11],[-13,5],[-1,5],[4,11]]);}
+  if(index===3){rect(-24,-25,48,53,7);rect(-11,-31,22,13,5);line([[-13,-8],[-5,0],[8,-12]]);line([[-13,11],[13,11]]);line([[-13,21],[5,21]]);}
+  if(index===4){rect(-27,-22,54,48,7);line([[-27,-7],[27,-7]]);line([[-14,-29],[-14,-14]]);line([[14,-29],[14,-14]]);line([[-10,8],[-2,16],[13,1]]);}
+  if(index===5){rect(-24,-28,48,56,7);arc(-2,-7,13,0,Math.PI*2);line([[-15,-7],[11,-7]]);line([[-2,-20],[-2,6]]);line([[-12,17],[-3,17]]);line([[3,17],[13,17]]);}
+  if(index===6){ctx.beginPath();ctx.moveTo(-31,7);ctx.lineTo(-10,0);ctx.lineTo(-3,-27);ctx.lineTo(4,-28);ctx.lineTo(7,-2);ctx.lineTo(27,-12);ctx.quadraticCurveTo(34,-15,34,-8);ctx.lineTo(27,-1);ctx.lineTo(7,9);ctx.lineTo(2,29);ctx.lineTo(-5,30);ctx.lineTo(-8,15);ctx.lineTo(-21,20);ctx.closePath();ctx.stroke();}
+  ctx.restore();
+}
 function generate(){
   const patient=clean($('patient').value),associate=clean($('associate').value),skip=recordsSkipped(),index=active;
   const stages=currentStages(),s=stages[index],treatment=selectedTreatment(),well=isWellness(),appointment=appointmentDetails();
   if(appointment?.incomplete){$('status').textContent='Enter both the appointment date and time, or leave both empty.';$('download').disabled=true;$('copy').disabled=true;return;}
   ctx.clearRect(0,0,1080,1350);ctx.fillStyle='#fff';ctx.fillRect(0,0,1080,1350);ctx.fillStyle=colors.navy;ctx.fillRect(0,0,1080,16);
   const logo=$('brand');if(logo.complete&&logo.naturalWidth){const w=288,h=w*logo.naturalHeight/logo.naturalWidth;ctx.drawImage(logo,68,57,w,h);}else txt('Percuro',68,110,56,colors.navy,750);
+  drawMilestoneIcon(index);
   const title=treatment?('Your '+treatment+' Journey').toUpperCase():'YOUR PATIENT JOURNEY';
   let titleFont=23;ctx.font='750 '+titleFont+'px system-ui,sans-serif';while(ctx.measureText(title).width>944&&titleFont>16){titleFont--;ctx.font='750 '+titleFont+'px system-ui,sans-serif';}
   txt(title,68,182,titleFont,colors.purple,750);
